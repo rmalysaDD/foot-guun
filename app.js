@@ -9,13 +9,13 @@ const TOAST_MS = 1600;
 const COLOR_ACCENT = "#02898d";
 const COLOR_BORDER_FALLBACK = "#d1d4d7";
 const COLOR_BORDER = "rgba(128,128,128,0.23)";
-const LOGO_BASE = "https://datadise.com/images/";
-const LOGO_TILES = {
-  accent: { bg: COLOR_ACCENT, src: `${LOGO_BASE}ddmono.png` },
-  black: { bg: "#101213", src: `${LOGO_BASE}dddark.png` },
-  white: { bg: "#ffffff", src: `${LOGO_BASE}ddlight.png` },
-};
-
+const LOGO_SRC = "https://datadise.com/images/ddmono.png";
+const LOGO_CELL_PADDING_Y = 8;
+const LOGO_CELL_PADDING_X = 12;
+const LOGO_WIDTH = 85;
+const LOGO_HEIGHT = 8;
+const SIGNATURE_WIDTH = 368;
+const CONTACT_FONT_SIZE = "8pt";
 const form = document.getElementById("signature-form");
 const preview = document.getElementById("preview");
 const previewPanel = document.getElementById("preview-panel");
@@ -39,6 +39,12 @@ function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, (ch) => HTML_ESCAPES[ch]);
 }
 
+function registryField(label, value) {
+  const line =
+    "overflow:hidden;white-space:nowrap;text-align:left;";
+  return `<div style="${line}">${label} ${value}</div>`;
+}
+
 function polishPhoneDigits(value) {
   let digits = String(value).replace(/\D/g, "");
   if (digits.startsWith("48")) digits = digits.slice(2);
@@ -47,11 +53,7 @@ function polishPhoneDigits(value) {
 
 function formatPhone(value) {
   const digits = polishPhoneDigits(value);
-  const groups = [];
-  for (let i = 0; i < digits.length; i += 3) {
-    groups.push(digits.slice(i, i + 3));
-  }
-  return groups.length ? `+48 ${groups.join(" ")}` : "+48";
+  return digits ? `+48${digits}` : "+48";
 }
 
 function phoneTelHref(value) {
@@ -77,17 +79,12 @@ function readValues() {
   const values = {};
   for (const input of form.elements) {
     if (!input.name) continue;
-    if (input.type === "radio") {
-      if (input.checked) values[input.name] = input.value;
-      continue;
-    }
     values[input.name] = input.value.trim() || input.placeholder;
   }
   return values;
 }
 
-function buildSignatureHtml({ name, title, phone, email, logoTile }) {
-  const tile = LOGO_TILES[logoTile];
+function buildSignatureHtml({ name, title, phone, email }) {
   const safeName = escapeHtml(name.toLocaleUpperCase("pl"));
   const safeTitle = escapeHtml(title.toLocaleUpperCase("pl"));
   const safePhone = escapeHtml(formatPhone(phone));
@@ -99,18 +96,24 @@ function buildSignatureHtml({ name, title, phone, email, logoTile }) {
   const divider = `border:0;border-right:1px solid ${COLOR_BORDER_FALLBACK};border-right-color:${COLOR_BORDER};`;
   const link = (weight) =>
     `color:${COLOR_ACCENT} !important;text-decoration:none !important;font-weight:${weight} !important;`;
+  const contactCell = `padding:11px 10px 9px 10px;vertical-align:middle;font-size:${CONTACT_FONT_SIZE};line-height:1;mso-line-height-rule:exactly;`;
+  const contactText =
+    "display:block;line-height:1;mso-line-height-rule:exactly;";
+  const clipLine = "overflow:hidden;white-space:nowrap;text-align:left;";
   const cols = '<col style="width:5%">'.repeat(20);
+  const contactTable = "width:100%;border-collapse:collapse;";
+  const logoImgStyle = `width:100%;max-width:${LOGO_WIDTH}px;height:auto;border:0;display:block;margin:0 auto;`;
 
   return [
-    `<table role="presentation" width="368" cellspacing="0" cellpadding="0" style="width:100%;max-width:368px;border-collapse:collapse;table-layout:fixed;font-family:Inter,Arial,sans-serif;">`,
+    `<table role="presentation" width="${SIGNATURE_WIDTH}" cellspacing="0" cellpadding="0" style="width:100%;max-width:${SIGNATURE_WIDTH}px;border-collapse:collapse;table-layout:fixed;font-family:Inter,Arial,sans-serif;">`,
     `<colgroup>${cols}</colgroup>`,
     `<tr>`,
-    `<td colspan="12" style="padding:10px;vertical-align:middle;${border}">`,
-    `<p style="margin:0;line-height:1.2;"><strong style="font-size:12pt;color:${COLOR_ACCENT};">${safeName}</strong></p>`,
+    `<td colspan="14" style="padding:10px;vertical-align:middle;${border}">`,
+    `<p style="margin:0;line-height:1.2;"><strong style="font-size:10pt;color:${COLOR_ACCENT};">${safeName}</strong></p>`,
     `</td>`,
-    `<td colspan="8" valign="middle" bgcolor="${tile.bg}" style="padding:10px;vertical-align:middle;text-align:center;line-height:0;font-size:0;background-color:${tile.bg};${border}">`,
-    `<a href="https://datadise.com/?utm_source=footer" style="text-decoration:none;">`,
-    `<img src="${escapeHtml(tile.src)}" width="115" height="11" alt="Datadise" style="width:115px;height:auto;border:0;display:inline-block;vertical-align:middle;">`,
+    `<td colspan="6" valign="middle" bgcolor="${COLOR_ACCENT}" style="padding:${LOGO_CELL_PADDING_Y}px ${LOGO_CELL_PADDING_X}px;vertical-align:middle;text-align:center;line-height:0;font-size:0;overflow:hidden;background-color:${COLOR_ACCENT};${border}">`,
+    `<a href="https://datadise.com/?utm_source=footer" style="display:block;text-decoration:none;max-width:100%;">`,
+    `<img src="${escapeHtml(LOGO_SRC)}" width="${LOGO_WIDTH}" height="${LOGO_HEIGHT}" alt="Datadise" style="${logoImgStyle}">`,
     `</a>`,
     `</td>`,
     `</tr>`,
@@ -119,13 +122,17 @@ function buildSignatureHtml({ name, title, phone, email, logoTile }) {
     `</tr>`,
     `<tr>`,
     `<td colspan="20" style="padding:0;vertical-align:top;${border}">`,
-    `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;">`,
+    `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="${contactTable}">`,
     `<tr>`,
-    `<td style="padding:10px;vertical-align:top;font-size:9pt;line-height:1.2;white-space:nowrap;border:0;border-right:1px solid ${COLOR_BORDER_FALLBACK};border-right-color:${COLOR_BORDER};">`,
-    `<a href="${phoneTelHref(phone)}" x-apple-data-detectors="false" style="color:inherit !important;text-decoration:none !important;font-weight:700 !important;">${safePhone}</a>`,
+    `<td valign="middle" style="${contactCell}white-space:nowrap;border:0;border-right:1px solid ${COLOR_BORDER_FALLBACK};border-right-color:${COLOR_BORDER};">`,
+    `<div style="${contactText}">`,
+    `<a href="${phoneTelHref(phone)}" x-apple-data-detectors="false" style="color:inherit !important;text-decoration:none !important;font-weight:400 !important;${contactText}">${safePhone}</a>`,
+    `</div>`,
     `</td>`,
-    `<td width="100%" style="padding:10px;vertical-align:top;font-size:9pt;line-height:1.2;border:0;">`,
-    `<a href="mailto:${safeEmail}" style="${link(700)}">${safeEmail}</a>`,
+    `<td width="100%" valign="middle" style="${contactCell}border:0;overflow:hidden;">`,
+    `<div style="${clipLine}">`,
+    `<a href="mailto:${safeEmail}" style="${link(400)}">${safeEmail}</a>`,
+    `</div>`,
     `</td>`,
     `</tr>`,
     `</table>`,
@@ -153,9 +160,9 @@ function buildSignatureHtml({ name, title, phone, email, logoTile }) {
     `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;table-layout:fixed;">`,
     `<colgroup>${'<col style="width:31.3333%">'.repeat(2)}<col style="width:37.3334%"></colgroup>`,
     `<tr>`,
-    `<td style="${legalCell}${divider}">NIP: 5213960034</td>`,
-    `<td style="${legalCell}${divider}">KRS: 0000&zwnj;959617</td>`,
-    `<td style="${legalCell}border:0;">REGON: 5214&zwnj;95685</td>`,
+    `<td style="${legalCell}overflow:hidden;${divider}">${registryField("NIP", "5213960034")}</td>`,
+    `<td style="${legalCell}overflow:hidden;${divider}">${registryField("KRS", "0000&zwnj;959617")}</td>`,
+    `<td style="${legalCell}overflow:hidden;border:0;">${registryField("REGON", "5214&zwnj;95685")}</td>`,
     `</tr>`,
     `</table>`,
     `</td>`,
@@ -284,10 +291,7 @@ codeDialog.addEventListener("click", (event) => {
   if (event.target === codeDialog) codeDialog.close();
 });
 
-form.addEventListener("input", (event) => {
-  if (event.target.type === "radio") scheduleRender.flush();
-  else scheduleRender();
-});
+form.addEventListener("input", scheduleRender);
 form.addEventListener("submit", (event) => event.preventDefault());
 
 previewThemeSwitch.addEventListener("click", () => {

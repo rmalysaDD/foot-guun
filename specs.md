@@ -22,12 +22,11 @@ Pola:
 - Stanowisko (`text`)
 - Numer telefonu (`tel`)
 - Email (`email`)
-- Kafelek z logo (`radio`: Turkusowy / Czarny / Biały, domyślnie Turkusowy)
 
 Formularz nie ma przycisków (brak „Generuj”, „Wyślij” itp.). Puste pola wypełniane są w stopce wartościami domyślnymi (te same wartości jako `placeholder` w inputach):
 - Imię i nazwisko: `Dżejson Kowalski`
 - Stanowisko: `Head of Self-Inflicted Wounds`
-- Telefon: `+48 000 000 000`
+- Telefon: `+48000000000`
 - Email: `kooooooooowalski@opc.je`
 
 ## 6. Podgląd na żywo
@@ -39,11 +38,9 @@ Formularz nie ma przycisków (brak „Generuj”, „Wyślij” itp.). Puste pol
 - Układ oparty na `<table>` z inline CSS, bo tylko tak wyświetla się poprawnie w klientach pocztowych.
 - Bez bloku `<style>` i bez kolorów zależnych od trybu jasny/ciemny: tło i kolor tekstu wybiera klient poczty.
 - Stałe kolory: akcent `#02898d` (imię, linki, tło komórki z logo) i półprzezroczyste ramki `rgba(128,128,128,0.23)` z pełnym fallbackiem `#d1d4d7` dla Outlooka.
-- Kafelek z logo w jednym z dwóch stylów (wybór w formularzu):
-  - Turkusowy: tło w kolorze akcentu, logo `ddmono.png` (całe białe).
-  - Czarny: tło `#101213`, logo `dddark.png` (białe „DATA”, turkusowe „DISE”).
-  - Biały: tło `#ffffff`, logo `ddlight.png` (czarne „DATA”, turkusowe „DISE”).
-- Telefon jako pogrubiony tekst (link bez koloru klienci barwią na niebiesko), email jako link `mailto:`.
+- Kafelek z logo: tło w kolorze akcentu, logo `ddmono.png` (całe białe).
+- Telefon jako zwykły tekst (link bez koloru — klienci barwią na niebiesko), email jako link `mailto:` w kolorze akcentu; oba bez pogrubienia.
+- Zbyt długi email w wierszu kontaktowym jest obcinany (`overflow: hidden`, bez wielokropka); wewnętrzna tabela: telefon `white-space: nowrap` (szerokość od treści), email `width="100%"` i zajmuje resztę wiersza.
 - Ten sam HTML służy do podglądu i do eksportu.
 
 ## 8. Eksport
