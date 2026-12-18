@@ -152,7 +152,7 @@ function buildSignatureHtml({ name, title, phone, email }) {
     `</tr>`,
     `<tr>`,
     `<td colspan="20" style="${legal}">`,
-    `Administratorem Państwa danych osobowych jest Datadise sp. z o.o. z siedzibą w Warszawie (02-532) przy ul. Rako&zwnj;wieckiej 3&zwnj;6.`,
+    `Administratorem Państwa danych osobowych jest Datadise sp. z o.o. z siedzibą w Warszawie (02-532) przy ul. Rako&zwnj;wieckiej 3&zwnj;6. Sąd Rejonowy dla m.st. Warszawy w Warszawie, XIII Wydział Gospodarczy Krajowego Rejestru Sądowego. Kapitał zakładowy: 5 000 zł`,
     `</td>`,
     `</tr>`,
     `<tr>`,
